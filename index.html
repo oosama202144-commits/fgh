@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>محاكي إدارة المستودع</title>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+      body {
+        font-family: Arial;
+        background-color: #f3f4f6;
+      }
+
+      .card {
+        background-color: white;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      }
+    </style>
+  </head>
+
+  <body class="p-10">
+    <!-- =============================== -->
+    <!-- عنوان الصفحة -->
+    <!-- =============================== -->
+
+    <h1 class="text-4xl font-bold text-center mb-10">نظام إدارة المستودع</h1>
+
+    <!-- =============================== -->
+    <!-- الإحصائيات -->
+    <!-- =============================== -->
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+      <!-- عدد المنتجات -->
+      <div class="card">
+        <h2 class="text-gray-500 mb-2">عدد المنتجات</h2>
+
+        <p id="productsCount" class="text-3xl font-bold text-emerald-600">0</p>
+      </div>
+
+      <!-- إجمالي الكمية -->
+      <div class="card">
+        <h2 class="text-gray-500 mb-2">إجمالي الكمية</h2>
+
+        <p id="totalQuantity" class="text-3xl font-bold text-blue-600">0</p>
+      </div>
+
+      <!-- المنتجات الناقصة -->
+      <div class="card">
+        <h2 class="text-gray-500 mb-2">المنتجات الناقصة</h2>
+
+        <p id="lowStock" class="text-3xl font-bold text-red-600">0</p>
+      </div>
+    </div>
+
+    <!-- =============================== -->
+    <!-- إضافة منتج -->
+    <!-- =============================== -->
+
+    <div class="card mb-10">
+      <h2 class="text-2xl font-bold mb-6">إضافة منتج جديد</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- اسم المنتج -->
+        <input
+          type="text"
+          id="productName"
+          placeholder="اسم المنتج"
+          class="border p-3 rounded-lg"
+        />
+
+        <!-- كمية المنتج -->
+        <input
+          type="number"
+          id="productQuantity"
+          placeholder="الكمية"
+          class="border p-3 rounded-lg"
+        />
+
+        <!-- زر الإضافة -->
+        <button
+          onclick="addProduct()"
+          class="bg-emerald-500 text-white rounded-lg p-3 hover:bg-emerald-600"
+        >
+          إضافة المنتج
+        </button>
+      </div>
+    </div>
+
+    <!-- =============================== -->
+    <!-- جدول المنتجات -->
+    <!-- =============================== -->
+
+    <div class="card">
+      <h2 class="text-2xl font-bold mb-6">المنتجات</h2>
+
+      <table class="w-full text-right">
+        <thead>
+          <tr class="bg-gray-100">
+            <th class="p-4">اسم المنتج</th>
+
+            <th class="p-4">الكمية</th>
+
+            <th class="p-4">الحالة</th>
+
+            <th class="p-4">حذف</th>
+          </tr>
+        </thead>
+
+        <!-- مكان المنتجات -->
+        <tbody id="productsTable"></tbody>
+      </table>
+    </div>
+
+    <!-- =============================== -->
+    <!-- JavaScript -->
+    <!-- =============================== -->
+
+    <script>
+      // =====================================
+      // مصفوفة المنتجات
+      // =====================================
+
+      let products = [
+        {
+          name: "أرز",
+          quantity: 100,
+        },
+
+        {
+          name: "سكر",
+          quantity: 50,
+        },
+
+        {
+          name: "زيت",
+          quantity: 20,
+        },
+      ];
+
+      // =====================================
+      // عرض المنتجات
+      // =====================================
+
+      function displayProducts() {
+        // الوصول للجدول
+        let table = document.getElementById("productsTable");
+
+        // تنظيف الجدول
+        table.innerHTML = "";
+
+        // لوب على المنتجات
+        for (let i = 0; i < products.length; i++) {
+          // المنتج الحالي
+          let product = products[i];
+
+          // الحالة
+          let status = "متوفر";
+
+          let statusColor = "green";
+
+          // لو الكمية أقل من 30
+          if (product.quantity < 30) {
+            status = "ناقص";
+
+            statusColor = "red";
+          }
+
+          // إضافة صف جديد
+          table.innerHTML += `
+
+                    <tr class="border-b">
+
+                        <td class="p-4">
+                            ${product.name}
+                        </td>
+
+                        <td class="p-4">
+                            ${product.quantity}
+                        </td>
+
+                        <td class="p-4 text-${statusColor}-600 font-bold">
+                            ${status}
+                        </td>
+
+                        <td class="p-4">
+
+                            <button
+                                onclick="deleteProduct(${i})"
+                                class="bg-red-500 text-white px-3 py-1 rounded"
+                            >
+
+                                حذف
+
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                `;
+        }
+
+        // تحديث الإحصائيات
+        updateStatistics();
+      }
+
+      // =====================================
+      // إضافة منتج
+      // =====================================
+
+      function addProduct() {
+        // قراءة البيانات
+        let name = document.getElementById("productName").value;
+
+        let quantity = document.getElementById("productQuantity").value;
+
+        // التحقق من الإدخال
+        if (name == "" || quantity == "") {
+          alert("من فضلك أدخل كل البيانات");
+
+          return;
+        }
+
+        // إنشاء منتج جديد
+        let newProduct = {
+          name: name,
+
+          quantity: Number(quantity),
+        };
+
+        // إضافة المنتج للمصفوفة
+        products.push(newProduct);
+
+        // تحديث الجدول
+        displayProducts();
+
+        // تنظيف الحقول
+        document.getElementById("productName").value = "";
+
+        document.getElementById("productQuantity").value = "";
+      }
+
+      // =====================================
+      // حذف منتج
+      // =====================================
+
+      function deleteProduct(index) {
+        // حذف المنتج
+        products.splice(index, 1);
+
+        // تحديث الجدول
+        displayProducts();
+      }
+
+      // =====================================
+      // تحديث الإحصائيات
+      // =====================================
+
+      function updateStatistics() {
+        // عدد المنتجات
+        let productsCount = products.length;
+
+        // إجمالي الكمية
+        let totalQuantity = 0;
+
+        // المنتجات الناقصة
+        let lowStock = 0;
+
+        // لوب على المنتجات
+        for (let i = 0; i < products.length; i++) {
+          // جمع الكميات
+          totalQuantity = totalQuantity + products[i].quantity;
+
+          // لو المنتج ناقص
+          if (products[i].quantity < 30) {
+            lowStock++;
+          }
+        }
+
+        // عرض البيانات
+        document.getElementById("productsCount").innerText = productsCount;
+
+        document.getElementById("totalQuantity").innerText = totalQuantity;
+
+        document.getElementById("lowStock").innerText = lowStock;
+      }
+
+      // =====================================
+      // تشغيل المشروع أول مرة
+      // =====================================
+
+      displayProducts();
+    </script>
+  </body>
+</html>
